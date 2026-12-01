@@ -11,6 +11,7 @@ import dev.caraalink.connection.ConnectionStateHolder
 import dev.caraalink.diagnostics.DiagnosticLogger
 import dev.caraalink.usb.UsbAccessoryConnection
 import dev.caraalink.video.CarDisplay
+import dev.caraalink.radio.RadioPlayer
 import dev.caraalink.video.CarScreen
 import dev.caraalink.video.CarVideoEncoder
 import org.json.JSONObject
@@ -37,13 +38,21 @@ class CarSession(
     private var encoder: CarVideoEncoder? = null
     private var pxc: PxcChannel? = null
     private val features = CarFeatures(context)
-    private val display = CarDisplay(context, onOpenAa = { openAndroidAuto() })
+    private val radioPlayer = RadioPlayer(context)
+    private val display = CarDisplay(
+        context,
+        onOpenAa = { openAndroidAuto() },
+        onOpenRadio = { openRadio() },
+        onOpenCarSettings = { openCarSettings() },
+        onOpenWeb = { openWeb() },
+        radioPlayer = radioPlayer,
+    )
 
-    /** The driver left Android Auto on purpose; stay on Closed until they tap to reopen. */
+    /** The driver left Android Auto on purpose; return to home screen. */
     private fun closeAa() {
         aaWatchdog.removeCallbacksAndMessages(null)
         dev.caraalink.aa.AaSessionProbe.active?.stop()
-        display.showStatus(CarScreen.CLOSED)
+        display.showHome()
     }
 
     @Volatile private var released = false
@@ -125,6 +134,7 @@ class CarSession(
         encoder?.release()
         encoder = null
         display.release()
+        radioPlayer.release()
         synchronized(frameLock) { dataStream = null; pullQueue.clear() }
     }
 
@@ -140,6 +150,34 @@ class CarSession(
     // --- car home screen actions ---
 
     private var aaDecoder: dev.caraalink.aa.AaVideoDecoder? = null
+
+    /** Navigates to the home launcher screen on the car display. */
+    fun goHome() {
+        aaWatchdog.removeCallbacksAndMessages(null)
+        dev.caraalink.aa.AaSessionProbe.active?.stop()
+        display.showHome()
+    }
+
+    /** Opens the radio screen on the car display. */
+    private fun openRadio() {
+        if (released) return
+        logger.log("openRadio: showing radio screen")
+        display.showRadio()
+    }
+
+    /** Opens the in-car settings screen (language, display). */
+    private fun openCarSettings() {
+        logger.log("openCarSettings: car settings screen not yet implemented — showing home for now")
+        // Phase 3 / settings screen: replace with display.showCarSettings()
+        display.showHome()
+    }
+
+    /** Opens the YouTube WebView on the car display. */
+    private fun openWeb() {
+        if (released) return
+        logger.log("openWeb: showing YouTube WebView")
+        display.showWeb()
+    }
 
     /**
      * Starts the real AA receiver (dev.caraalink.aa.AaSessionProbe -- the
@@ -279,10 +317,10 @@ class CarSession(
             }
             if (display.mode == CarDisplay.Mode.AA) {
                 if (probe == null) {
-                    // Session ended on its own (AA's Exit sends SHUTDOWN_REQUEST); don't leave a frozen frame up.
-                    logger.log("AA watchdog: session ended on its own -- showing Closed")
+                    // Session ended on its own (AA's Exit sends SHUTDOWN_REQUEST); return to home launcher.
+                    logger.log("AA watchdog: session ended on its own -- showing Home")
                     watchdogRestartStreak = 0
-                    display.showStatus(CarScreen.CLOSED)
+                    display.showHome()
                 } else {
                     val staleMs = System.currentTimeMillis() - probe.lastVideoFrameAt
                     if (probe.isConnectionActive) inactiveSince = 0L
@@ -440,7 +478,9 @@ class CarSession(
                 dev.caraalink.settings.AppSettings.setSupportCarPageShownAt(context, System.currentTimeMillis())
                 display.showStatus(CarScreen.SUPPORT)
             } else {
-                openAndroidAuto()
+                // Show the home launcher first; the user picks what to open from there.
+                logger.log("showing home launcher screen")
+                display.showHome()
             }
         }
     }
@@ -593,7 +633,8 @@ class CarSession(
 
         private const val LOST_SERVER_MS = 30_000L
 
-        /** Automatic reopens (restarts, retries, polls) must not undo an unplug or a deliberate exit. */
+        /** Automatic reopens (restarts, retries, polls) must not undo an unplug or a deliberate exit.
+         *  HOME mode is the neutral starting point and allows AA to open from it. */
         internal fun mayAutoOpenAa(released: Boolean, screen: CarScreen): Boolean =
             !released && screen != CarScreen.CLOSED && screen != CarScreen.SUPPORT
 

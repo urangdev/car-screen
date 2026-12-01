@@ -9,20 +9,25 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.Display
 import dev.caraalink.diagnostics.DiagnosticLogger
+import dev.caraalink.radio.RadioPlayer
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.WindowManager
 
 /**
  * Owns what the car sees. One private virtual display (never seen by DeX)
- * renders into the encoder's surface and shows Android Auto or a status screen.
- * All work happens on the main thread.
+ * renders into the encoder's surface and shows Android Auto, the home
+ * launcher, or a status screen. All work happens on the main thread.
  */
 class CarDisplay(
     private val context: Context,
     private val onOpenAa: () -> Unit,
+    private val onOpenRadio: () -> Unit = {},
+    private val onOpenCarSettings: () -> Unit = {},
+    private val onOpenWeb: () -> Unit = {},
+    private val radioPlayer: RadioPlayer? = null,
 ) {
-    enum class Mode { STATUS, AA }
+    enum class Mode { STATUS, AA, HOME, RADIO, WEB }
 
     private val main = Handler(Looper.getMainLooper())
     private val logger = DiagnosticLogger(context, "car-display")
@@ -53,6 +58,24 @@ class CarDisplay(
     fun showStatus(screen: CarScreen) = main.post {
         this.screen = screen
         mode = Mode.STATUS
+        showCurrent()
+    }
+
+    /** Shows the home launcher screen on the car display. */
+    fun showHome() = main.post {
+        mode = Mode.HOME
+        showCurrent()
+    }
+
+    /** Shows the radio player screen on the car display. */
+    fun showRadio() = main.post {
+        mode = Mode.RADIO
+        showCurrent()
+    }
+
+    /** Shows the web browser (YouTube) on the car display. */
+    fun showWeb() = main.post {
+        mode = Mode.WEB
         showCurrent()
     }
 
@@ -90,6 +113,13 @@ class CarDisplay(
         presentation = try {
             when {
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
+                mode == Mode.HOME -> CarHomePresentation(context, display, onOpenAa, onOpenRadio, onOpenCarSettings, onOpenWeb)
+                mode == Mode.RADIO -> {
+                    val rp = radioPlayer
+                    if (rp != null) CarRadioPresentation(context, display, rp) { showHome() }
+                    else { mode = Mode.HOME; CarHomePresentation(context, display, onOpenAa, onOpenRadio, onOpenCarSettings) }
+                }
+                mode == Mode.WEB -> CarWebPresentation(context, display, onBack = { showHome() })
                 else -> {
                     mode = Mode.STATUS
                     CarStatusPresentation(context, display, screen, onOpenAa)

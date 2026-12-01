@@ -187,4 +187,47 @@ object AppSettings {
 
     fun updateAutoCheck(context: Context): Boolean =
         prefs(context).getBoolean("update_auto_check", true)
+
+    // --- Language / locale ---
+
+    enum class AppLanguage { SYSTEM, ENGLISH, INDONESIAN }
+
+    fun appLanguage(context: Context): AppLanguage =
+        when (prefs(context).getString("app_language", "system")) {
+            "en" -> AppLanguage.ENGLISH
+            "id" -> AppLanguage.INDONESIAN
+            else -> AppLanguage.SYSTEM
+        }
+
+    fun setAppLanguage(context: Context, lang: AppLanguage) {
+        val value = when (lang) {
+            AppLanguage.ENGLISH -> "en"
+            AppLanguage.INDONESIAN -> "id"
+            AppLanguage.SYSTEM -> "system"
+        }
+        prefs(context).edit().putString("app_language", value).apply()
+    }
+
+    /** BCP-47 locale tag for the chosen language, or null to follow the system. */
+    fun appLanguageTag(context: Context): String? = when (appLanguage(context)) {
+        AppLanguage.ENGLISH -> "en"
+        AppLanguage.INDONESIAN -> "in"   // Android uses "in" for Indonesian (BCP-47 "id")
+        AppLanguage.SYSTEM -> null
+    }
+
+    // --- Car launcher wallpaper ---
+
+    /**
+     * URI string of the photo the user chose as the car launcher background.
+     * Stored as a persisted URI string; null means use the default dark background.
+     *
+     * The URI is a content:// URI from the photo picker / gallery, copied into
+     * the app's private files directory by [CarWallpaper] so it stays accessible
+     * after the original grant expires.
+     */
+    fun launcherWallpaperPath(context: Context): String? =
+        prefs(context).getString("launcher_wallpaper_path", null)
+
+    fun setLauncherWallpaperPath(context: Context, path: String?) =
+        prefs(context).edit().putString("launcher_wallpaper_path", path).apply()
 }

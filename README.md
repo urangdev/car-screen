@@ -13,7 +13,21 @@ The app runs on your phone. It starts a local Android Auto session and sends it 
 
 ## Download
 
-Download [AA-Bridge.apk](https://github.com/alimorgaan/AA-Bridge/releases/latest/download/AA-Bridge.apk), the latest release. Android asks once to allow installs from your browser or chat app. The app checks for updates by itself.
+> **XL7 Custom Build (v1.4.0)** — fork dengan fitur tambahan khusus Suzuki XL7:
+> - 🏠 Home screen launcher (Android Auto, Radio, YouTube)
+> - 📻 Radio streaming Indonesia — 18 stasiun (RRI, Prambors, iRadio, Gen FM, Global Radio, Jak FM, dll)
+> - ▶ YouTube via WebView langsung di head unit
+> - 🖼 Foto latar launcher dari galeri HP
+> - 🇮🇩 Antarmuka Bahasa Indonesia
+>
+> **APK tersedia di:** `AA-Bridge-v1.4.0-XL7.apk` (root folder project ini)
+>
+> Untuk berbagi ke orang lain, kirim file APK tersebut langsung via WhatsApp/Telegram.
+> Android akan meminta izin install dari sumber tidak dikenal — pilih **Izinkan**.
+
+---
+
+Download versi asli (upstream): [AA-Bridge.apk](https://github.com/alimorgaan/AA-Bridge/releases/latest/download/AA-Bridge.apk), the latest release. Android asks once to allow installs from your browser or chat app. The app checks for updates by itself.
 
 If AA Bridge works in your car, star this repo. It helps other owners find it.
 
@@ -72,6 +86,19 @@ Plugging in the cable while connected wirelessly switches over without restartin
 
 - Android Auto's developer mode is not an official feature, so an Android Auto update can break it.
 - QDLink cars work over cable only.
+
+## What's new in v1.4.0 (XL7 Custom)
+
+Fitur tambahan di fork ini dibanding versi upstream (v1.3.0):
+
+| Fitur | Keterangan |
+|---|---|
+| 🏠 Home screen launcher | Tampil di head unit setelah USB konek — pilih AA, Radio, atau YouTube |
+| 📻 Radio Indonesia | 18 stasiun streaming: RRI, Prambors, Elshinta, iRadio, Gen FM, Jak FM, Global Radio, Hard Rock FM, dll |
+| ▶ YouTube | WebView langsung di head unit, touch dari layar mobil berfungsi |
+| 🖼 Foto latar launcher | Upload foto mobil kamu dari galeri HP sebagai background launcher |
+| 🇮🇩 Bahasa Indonesia | Seluruh antarmuka tersedia dalam Bahasa Indonesia |
+| ↩ Kembali ke home | Keluar dari AA/Radio/YouTube kembali ke home launcher, bukan layar kosong |
 
 ## Building
 

@@ -98,4 +98,32 @@
     <string name="tile_link">الاتصال</string>
     <string name="link_wireless_short">لاسلكي</string>
     <string name="link_cable_short">كابل</string>
+
+    <!-- Car home screen tiles -->
+    <string name="home_car_android_auto">Android Auto</string>
+    <string name="home_car_radio">راديو</string>
+    <string name="home_car_settings">الإعدادات</string>
+    <string name="home_car_youtube">يوتيوب</string>
+    <string name="home_car_greeting_morning">صباح الخير</string>
+    <string name="home_car_greeting_afternoon">مساء الخير</string>
+    <string name="home_car_greeting_evening">مساء النور</string>
+    <string name="home_car_greeting_night">تصبح على خير</string>
+    <string name="home_car_tap_to_start">اضغط للبدء</string>
+    <string name="home_car_radio_subtitle">محطات الراديو</string>
+    <string name="home_car_aa_subtitle">الملاحة والموسيقى والمزيد</string>
+    <string name="home_car_settings_subtitle">اللغة والعرض</string>
+    <string name="home_car_youtube_subtitle">شاهد الفيديوهات</string>
+
+    <!-- Language setting -->
+    <string name="pref_language_title">اللغة</string>
+    <string name="pref_language_en">English</string>
+    <string name="pref_language_id">Bahasa Indonesia</string>
+
+    <!-- Launcher wallpaper (phone settings) -->
+    <string name="settings_launcher_wallpaper">صورة خلفية الشاشة الرئيسية</string>
+    <string name="settings_launcher_wallpaper_none">لا توجد صورة — يستخدم الخلفية الداكنة الافتراضية</string>
+    <string name="settings_launcher_wallpaper_set">صورة مخصصة نشطة</string>
+    <string name="settings_launcher_wallpaper_pick">اختر صورة</string>
+    <string name="settings_launcher_wallpaper_change">تغيير</string>
+    <string name="settings_launcher_wallpaper_remove">إزالة</string>
 </resources>

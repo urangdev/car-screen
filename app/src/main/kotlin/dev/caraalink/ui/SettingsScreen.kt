@@ -1,13 +1,19 @@
 package dev.caraalink.ui
 
 import android.content.Intent
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +28,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +42,8 @@ import androidx.compose.runtime.setValue
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Dash
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,10 +80,19 @@ fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScop
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit, onSupport: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onHelp: () -> Unit,
+    onAbout: () -> Unit,
+    onSupport: () -> Unit,
+    wallpaperPath: String? = null,
+    onPickWallpaper: () -> Unit = {},
+    onClearWallpaper: () -> Unit = {},
+) {
     val context = LocalContext.current
     SubScreen(stringResource(R.string.settings), onBack) {
         WirelessCarRow()
+        WallpaperRow(wallpaperPath, onPickWallpaper, onClearWallpaper)
         DashGroup {
             SettingsRow(rememberVectorPainter(Icons.Rounded.Refresh), stringResource(R.string.settings_updates)) {
                 UpdateChecker.checkNow(context, manual = true)
@@ -90,6 +106,86 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit, 
             }
         }
         Byline(Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
+    }
+}
+
+/**
+ * Row for picking the car launcher background photo.
+ * Shows a thumbnail preview when a photo is set, with a "Hapus" button.
+ * Shows a "Pilih foto" prompt when none is set.
+ */
+@Composable
+private fun WallpaperRow(
+    wallpaperPath: String?,
+    onPick: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .clip(shape)
+            .background(Dash.Tile)
+            .border(1.dp, Dash.TileBorder, shape),
+    ) {
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            headlineContent = {
+                Text(stringResource(R.string.settings_launcher_wallpaper), style = MaterialTheme.typography.bodyLarge)
+            },
+            supportingContent = {
+                Text(
+                    if (wallpaperPath != null) stringResource(R.string.settings_launcher_wallpaper_set)
+                    else stringResource(R.string.settings_launcher_wallpaper_none),
+                    color = Dash.Muted,
+                )
+            },
+            leadingContent = {
+                // Thumbnail of the current wallpaper, or a placeholder icon
+                if (wallpaperPath != null) {
+                    val bmp = remember(wallpaperPath) {
+                        runCatching { BitmapFactory.decodeFile(wallpaperPath) }.getOrNull()
+                    }
+                    if (bmp != null) {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(RoundedCornerShape(10.dp)),
+                        )
+                    } else {
+                        Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                } else {
+                    Icon(painterResource(R.drawable.ic_car), contentDescription = null, tint = Dash.Muted)
+                }
+            },
+            trailingContent = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = onPick) {
+                        Text(
+                            if (wallpaperPath != null) stringResource(R.string.settings_launcher_wallpaper_change)
+                            else stringResource(R.string.settings_launcher_wallpaper_pick),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    if (wallpaperPath != null) {
+                        Spacer(Modifier.width(4.dp))
+                        TextButton(onClick = onClear) {
+                            Text(
+                                stringResource(R.string.settings_launcher_wallpaper_remove),
+                                fontWeight = FontWeight.Bold,
+                                color = Dash.Amber,
+                            )
+                        }
+                    }
+                }
+            },
+        )
     }
 }
 

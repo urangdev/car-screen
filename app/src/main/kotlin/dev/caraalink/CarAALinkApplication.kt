@@ -1,9 +1,11 @@
 package dev.caraalink
 
 import android.app.Application
+import android.content.Context
 import android.os.Process
 import android.util.Log
 import dev.caraalink.diagnostics.DiagnosticLogger
+import dev.caraalink.settings.LocaleHelper
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
@@ -20,6 +22,10 @@ import java.io.InputStreamReader
 class CarAALinkApplication : Application() {
 
     private val logger by lazy { DiagnosticLogger(this, "app") }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(base))
+    }
 
     override fun onCreate() {
         super.onCreate()

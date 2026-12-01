@@ -1,8 +1,10 @@
 package dev.caraalink
 
+import android.content.Context
 import android.content.Intent
 import android.hardware.usb.UsbAccessory
 import android.hardware.usb.UsbManager
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -10,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,6 +22,8 @@ import dev.caraalink.aa.AaTlsReceiver
 import dev.caraalink.aa.AaVersionProbe
 import dev.caraalink.service.UsbLinkForegroundService
 import dev.caraalink.settings.AppSettings
+import dev.caraalink.settings.CarWallpaper
+import dev.caraalink.settings.LocaleHelper
 import dev.caraalink.ui.AboutScreen
 import dev.caraalink.ui.HelpScreen
 import dev.caraalink.ui.HomeScreen
@@ -40,8 +45,39 @@ class MainActivity : ComponentActivity() {
 
     private var supportBanner by mutableStateOf(false)
     private var supportPopup by mutableStateOf(false)
-    // Set where the intent arrives (onCreate/onNewIntent), read in onResume: onStart runs before onNewIntent.
     private var carLaunchPending = false
+
+    /**
+     * Wallpaper path as observable state so [SettingsScreen] recomposes
+     * immediately after the user picks or removes a photo.
+     */
+    var wallpaperPath by mutableStateOf(AppSettings.launcherWallpaperPath(this@MainActivity) as String?)
+        private set
+
+    /** Photo picker — opens gallery, copies the result into app-private storage. */
+    private val pickWallpaper = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        Thread {
+            val path = CarWallpaper.saveFromUri(this, uri)
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                wallpaperPath = path
+                if (path == null) {
+                    Toast.makeText(this, "Gagal menyimpan foto", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
+    }
+
+    fun pickLauncherWallpaper() = pickWallpaper.launch("image/*")
+
+    fun clearLauncherWallpaper() {
+        CarWallpaper.clear(this)
+        wallpaperPath = null
+    }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(base))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +123,9 @@ class MainActivity : ComponentActivity() {
                         onHelp = { fromSettings = true; screen = Screen.HELP },
                         onAbout = { fromSettings = true; screen = Screen.ABOUT },
                         onSupport = { supportPopup = true },
+                        wallpaperPath = wallpaperPath,
+                        onPickWallpaper = { pickLauncherWallpaper() },
+                        onClearWallpaper = { clearLauncherWallpaper() },
                     )
                     Screen.HELP -> HelpScreen(onBack = back, onRunSetup = { fromSettings = false; screen = Screen.SETUP })
                     Screen.ABOUT -> AboutScreen(onBack = back)

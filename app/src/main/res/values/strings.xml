@@ -118,4 +118,32 @@
     <string name="support_in_egypt" translatable="false">في مصر؟</string>
     <string name="car_support_line" translatable="false">ادعمه بتمن فنجان قهوة، مثلاً 50 أو 100 جنيه</string>
     <string name="car_support_open_aa" translatable="false">افتح Android Auto</string>
+
+    <!-- Car home screen tiles -->
+    <string name="home_car_android_auto">Android Auto</string>
+    <string name="home_car_radio">Radio</string>
+    <string name="home_car_settings">Settings</string>
+    <string name="home_car_youtube">YouTube</string>
+    <string name="home_car_greeting_morning">Good morning</string>
+    <string name="home_car_greeting_afternoon">Good afternoon</string>
+    <string name="home_car_greeting_evening">Good evening</string>
+    <string name="home_car_greeting_night">Good night</string>
+    <string name="home_car_tap_to_start">Tap a tile to get started</string>
+    <string name="home_car_radio_subtitle">Indonesian radio stations</string>
+    <string name="home_car_aa_subtitle">Maps, music, and more</string>
+    <string name="home_car_settings_subtitle">Language &amp; display</string>
+    <string name="home_car_youtube_subtitle">Watch online videos</string>
+
+    <!-- Language setting -->
+    <string name="pref_language_title">Language</string>
+    <string name="pref_language_en">English</string>
+    <string name="pref_language_id">Bahasa Indonesia</string>
+
+    <!-- Launcher wallpaper (phone settings) -->
+    <string name="settings_launcher_wallpaper">Launcher background photo</string>
+    <string name="settings_launcher_wallpaper_none">No photo set — using default dark background</string>
+    <string name="settings_launcher_wallpaper_set">Custom photo active</string>
+    <string name="settings_launcher_wallpaper_pick">Choose photo</string>
+    <string name="settings_launcher_wallpaper_change">Change</string>
+    <string name="settings_launcher_wallpaper_remove">Remove</string>
 </resources>
