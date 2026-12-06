@@ -20,9 +20,9 @@ The app runs on your phone. It starts a local Android Auto session and sends it 
 > - 🖼 Foto latar launcher dari galeri HP
 > - 🇮🇩 Antarmuka Bahasa Indonesia
 >
-> **APK tersedia di:** `AA-Bridge-v1.4.0-XL7.apk` (root folder project ini)
+> **[⬇ Download AA-Bridge XL7 – Versi Terbaru](https://github.com/urangdev/car-screen/releases/latest/download/AA-Bridge-v1.4.0-XL7.apk)**
 >
-> Untuk berbagi ke orang lain, kirim file APK tersebut langsung via WhatsApp/Telegram.
+> Atau lihat semua versi di [halaman Releases](https://github.com/urangdev/car-screen/releases/latest).
 > Android akan meminta izin install dari sumber tidak dikenal — pilih **Izinkan**.
 
 ---
