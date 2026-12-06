@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
      * Wallpaper path as observable state so [SettingsScreen] recomposes
      * immediately after the user picks or removes a photo.
      */
-    var wallpaperPath by mutableStateOf(AppSettings.launcherWallpaperPath(this@MainActivity) as String?)
+    var wallpaperPath by mutableStateOf<String?>(null)
         private set
 
     /** Photo picker — opens gallery, copies the result into app-private storage. */
@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        wallpaperPath = AppSettings.launcherWallpaperPath(this)
         // The app is always dark, so the system bar icons stay light even in the phone's light mode.
         enableEdgeToEdge(
             androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
