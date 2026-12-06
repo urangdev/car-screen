@@ -52,6 +52,7 @@ class CarHomePresentation(
     private val onOpenRadio: () -> Unit,
     private val onOpenSettings: () -> Unit,
     private val onOpenWeb: () -> Unit = {},
+    private val onOpenSplit: () -> Unit = {},
 ) : Presentation(context, display) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -107,20 +108,24 @@ class CarHomePresentation(
         }
         val aaSubtitle  = localString(R.string.home_car_aa_subtitle, "Navigasi, musik, dan lainnya")
         val radSubtitle = localString(R.string.home_car_radio_subtitle, "Streaming langsung")
-        val ytSubtitle  = localString(R.string.home_car_youtube_subtitle, "Tonton video online")
+        val ytSubtitle   = localString(R.string.home_car_youtube_subtitle, "Tonton video online")
+        val splitSubtitle = localString(R.string.home_car_split_subtitle, "YouTube + Maps")
         val tileBg     = if (wallpaper != null) TEAL_DIM_ALPHA else TEAL_DIM
         val tileBgCyan = if (wallpaper != null) CYAN_DIM_ALPHA else CYAN_DIM
-        val tileBgRed  = if (wallpaper != null) RED_DIM_ALPHA  else RED_DIM
-        val aaTile  = tile("🚗", localString(R.string.home_car_android_auto, "Android Auto"), aaSubtitle,  TEAL, tileBg)    { onOpenAa()    }
-        val radTile = tile("📻", localString(R.string.home_car_radio,       "Radio"),        radSubtitle,  CYAN, tileBgCyan) { onOpenRadio() }
-        val ytTile  = tile("▶",  localString(R.string.home_car_youtube,     "YouTube"),      ytSubtitle,   RED,  tileBgRed)  { onOpenWeb()   }
+        val tileBgRed   = if (wallpaper != null) RED_DIM_ALPHA  else RED_DIM
+        val tileBgPurple = if (wallpaper != null) PURPLE_DIM_ALPHA else PURPLE_DIM
+        val aaTile   = tile("🚗", localString(R.string.home_car_android_auto, "Android Auto"), aaSubtitle,   TEAL,   tileBg)       { onOpenAa()    }
+        val radTile  = tile("📻", localString(R.string.home_car_radio,        "Radio"),        radSubtitle,  CYAN,   tileBgCyan)   { onOpenRadio() }
+        val ytTile   = tile("▶",  localString(R.string.home_car_youtube,      "YouTube"),      ytSubtitle,   RED,    tileBgRed)    { onOpenWeb()   }
+        val splitTile = tile("⊞", localString(R.string.home_car_split,        "Split"),        splitSubtitle, PURPLE, tileBgPurple) { onOpenSplit()  }
 
         val tileParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginEnd = dp(24)
         }
-        tiles.addView(aaTile,  tileParams)
-        tiles.addView(radTile, tileParams)
-        tiles.addView(ytTile,  LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        tiles.addView(aaTile,   tileParams)
+        tiles.addView(radTile,  tileParams)
+        tiles.addView(ytTile,   tileParams)
+        tiles.addView(splitTile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         // ── hint ─────────────────────────────────────────────────────────────
         val hint = TextView(context).apply {
@@ -272,6 +277,9 @@ class CarHomePresentation(
         val RED            = Color.parseColor("#F87171")
         val RED_DIM        = Color.parseColor("#2A0A0A")
         val RED_DIM_ALPHA  = Color.argb(180, 42, 10, 10)
+        val PURPLE         = Color.parseColor("#A78BFA")
+        val PURPLE_DIM     = Color.parseColor("#1A0A2E")
+        val PURPLE_DIM_ALPHA = Color.argb(180, 26, 10, 46)
         val TEXT           = Color.parseColor("#E8F1F2")
         val MUTED          = Color.parseColor("#8AA3A8")
     }

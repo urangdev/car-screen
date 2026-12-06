@@ -113,6 +113,8 @@
     <string name="home_car_aa_subtitle">Navigasi, musik, dan lainnya</string>
     <string name="home_car_settings_subtitle">Bahasa &amp; tampilan</string>
     <string name="home_car_youtube_subtitle">Tonton video online</string>
+    <string name="home_car_split">Split Screen</string>
+    <string name="home_car_split_subtitle">YouTube + Maps</string>
 
     <!-- Language setting -->
     <string name="pref_language_title">Bahasa</string>

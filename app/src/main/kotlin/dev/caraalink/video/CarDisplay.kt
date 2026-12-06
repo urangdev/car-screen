@@ -25,9 +25,10 @@ class CarDisplay(
     private val onOpenRadio: () -> Unit = {},
     private val onOpenCarSettings: () -> Unit = {},
     private val onOpenWeb: () -> Unit = {},
+    private val onOpenSplit: () -> Unit = {},
     private val radioPlayer: RadioPlayer? = null,
 ) {
-    enum class Mode { STATUS, AA, HOME, RADIO, WEB }
+    enum class Mode { STATUS, AA, HOME, RADIO, WEB, SPLIT }
 
     private val main = Handler(Looper.getMainLooper())
     private val logger = DiagnosticLogger(context, "car-display")
@@ -79,6 +80,12 @@ class CarDisplay(
         showCurrent()
     }
 
+    /** Shows split-screen YouTube + Maps on the car display. */
+    fun showSplit() = main.post {
+        mode = Mode.SPLIT
+        showCurrent()
+    }
+
     /**
      * Shows a live Android Auto session at [videoWidth]x[videoHeight] (the
      * resolution actually negotiated with the phone -- see
@@ -113,13 +120,14 @@ class CarDisplay(
         presentation = try {
             when {
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
-                mode == Mode.HOME -> CarHomePresentation(context, display, onOpenAa, onOpenRadio, onOpenCarSettings, onOpenWeb)
+                mode == Mode.HOME -> CarHomePresentation(context, display, onOpenAa, onOpenRadio, onOpenCarSettings, onOpenWeb, onOpenSplit)
                 mode == Mode.RADIO -> {
                     val rp = radioPlayer
                     if (rp != null) CarRadioPresentation(context, display, rp) { showHome() }
                     else { mode = Mode.HOME; CarHomePresentation(context, display, onOpenAa, onOpenRadio, onOpenCarSettings) }
                 }
                 mode == Mode.WEB -> CarWebPresentation(context, display, onBack = { showHome() })
+                mode == Mode.SPLIT -> CarSplitPresentation(context, display, onBack = { showHome() })
                 else -> {
                     mode = Mode.STATUS
                     CarStatusPresentation(context, display, screen, onOpenAa)

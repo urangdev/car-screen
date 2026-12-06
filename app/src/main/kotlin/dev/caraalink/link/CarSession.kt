@@ -45,6 +45,7 @@ class CarSession(
         onOpenRadio = { openRadio() },
         onOpenCarSettings = { openCarSettings() },
         onOpenWeb = { openWeb() },
+        onOpenSplit = { openSplit() },
         radioPlayer = radioPlayer,
     )
 
@@ -177,6 +178,13 @@ class CarSession(
         if (released) return
         logger.log("openWeb: showing YouTube WebView")
         display.showWeb()
+    }
+
+    /** Opens split-screen YouTube + Maps on the car display. */
+    private fun openSplit() {
+        if (released) return
+        logger.log("openSplit: showing split screen YouTube + Maps")
+        display.showSplit()
     }
 
     /**
