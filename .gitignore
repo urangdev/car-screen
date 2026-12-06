@@ -4,6 +4,9 @@ CarbitLink-EasyConnection_6.5.1_APKPure/
 PhoneAuto-beta-2027-01-19/
 .DS_Store
 
+# Crash/diagnostic logs from device
+logs/
+
 # Android / Gradle
 *.iml
 .gradle/
