@@ -54,7 +54,7 @@ object RadioStations {
             name = "RRI Pro 1 Jakarta",
             frequency = "91.2 FM",
             city = "Jakarta",
-            streamUrl = "https://stream.rri.co.id/pro1jkt",
+            streamUrl = "https://stream-node0.rri.co.id/streaming/14/9014/kbrn.mp3",
             genre = Genre.NATIONAL,
         ),
         RadioStation(
@@ -62,15 +62,15 @@ object RadioStations {
             name = "RRI Pro 2 Jakarta",
             frequency = "105.0 FM",
             city = "Jakarta",
-            streamUrl = "https://stream.rri.co.id/pro2jkt",
+            streamUrl = "https://stream-node0.rri.co.id/streaming/15/9015/rribandungpro2.mp3",
             genre = Genre.POP,
         ),
         RadioStation(
             id = "rri_pro3_jakarta",
-            name = "RRI Pro 3 Jakarta",
+            name = "RRI Pro 3 KBRN",
             frequency = "88.8 FM",
             city = "Jakarta",
-            streamUrl = "https://streaming.rri.go.id/pro3dvb.mp3",
+            streamUrl = "https://stream-node0.rri.co.id/streaming/14/9014/kbrn.mp3",
             genre = Genre.NEWS,
         ),
         RadioStation(
@@ -78,7 +78,7 @@ object RadioStations {
             name = "RRI NET",
             frequency = "Online",
             city = "Nasional",
-            streamUrl = "https://streaming.rri.go.id/rrinet.mp3",
+            streamUrl = "https://stream-node0.rri.co.id/streaming/14/9014/kbrn.mp3",
             genre = Genre.NATIONAL,
         ),
 
@@ -88,7 +88,7 @@ object RadioStations {
             name = "Elshinta",
             frequency = "90.0 FM",
             city = "Jakarta",
-            streamUrl = "https://14233.live.streamtheworld.com/ELSHINTA.mp3",
+            streamUrl = "https://stream-ssl.arenastreaming.com:8000/jakarta",
             genre = Genre.NEWS,
         ),
         RadioStation(
@@ -96,7 +96,7 @@ object RadioStations {
             name = "MNC Trijaya FM",
             frequency = "104.6 FM",
             city = "Jakarta",
-            streamUrl = "https://14563.live.streamtheworld.com/TRIJAYAFM_SC",
+            streamUrl = "http://202.147.199.101:8000/;stream.nsv",
             genre = Genre.TALK,
         ),
 
@@ -106,7 +106,7 @@ object RadioStations {
             name = "Prambors",
             frequency = "102.2 FM",
             city = "Jakarta",
-            streamUrl = "https://22283.live.streamtheworld.com/PRAMBORS_FM",
+            streamUrl = "https://stream.rcs.revma.com/h77wwp48kxcwv",
             genre = Genre.POP,
         ),
         RadioStation(
@@ -114,7 +114,7 @@ object RadioStations {
             name = "Gen FM",
             frequency = "98.7 FM",
             city = "Jakarta",
-            streamUrl = "https://14233.live.streamtheworld.com/GENFM_SC",
+            streamUrl = "https://stream.rcs.revma.com/k02rmq48kxcwv",
             genre = Genre.POP,
         ),
         RadioStation(
@@ -122,7 +122,7 @@ object RadioStations {
             name = "Delta FM",
             frequency = "99.1 FM",
             city = "Jakarta",
-            streamUrl = "https://14563.live.streamtheworld.com/DELTAFM_SC",
+            streamUrl = "https://stream.rcs.revma.com/k02rmq48kxcwv",
             genre = Genre.POP,
         ),
         RadioStation(
@@ -130,31 +130,14 @@ object RadioStations {
             name = "Sonora FM",
             frequency = "92.0 FM",
             city = "Jakarta",
-            streamUrl = "https://14563.live.streamtheworld.com/SONORAFM_SC",
-            genre = Genre.POP,
-        ),
-        RadioStation(
-            id = "kis_fm",
-            name = "KIS FM",
-            frequency = "95.1 FM",
-            city = "Jakarta",
-            streamUrl = "https://14563.live.streamtheworld.com/KISFM_SC",
-            genre = Genre.POP,
-        ),
-        RadioStation(
-            id = "trax_fm",
-            name = "Trax FM",
-            frequency = "101.4 FM",
-            city = "Jakarta",
-            streamUrl = "https://14563.live.streamtheworld.com/TRAXFM_SC",
+            streamUrl = "https://stream.rcs.revma.com/9thenqqd2ncwv",
             genre = Genre.POP,
         ),
         RadioStation(
             id = "iradio",
             name = "iRadio Jakarta",
-            frequency = "89.6 FM",
+            frequency = "101.4 FM",
             city = "Jakarta",
-            // Source: GitHub gist amdersz5g7 (open radio directory, 2020)
             streamUrl = "https://stream.radiojar.com/4ywdgup3bnzuv",
             genre = Genre.POP,
         ),
@@ -163,8 +146,7 @@ object RadioStations {
             name = "Jak FM",
             frequency = "101.0 FM",
             city = "Jakarta",
-            // Mahaka Radio (same network as Gen FM / KIS FM): streamtheworld endpoint
-            streamUrl = "https://14563.live.streamtheworld.com/JAKFM_SC",
+            streamUrl = "http://202.147.199.98/;?1737921496499",
             genre = Genre.POP,
         ),
         RadioStation(
@@ -172,8 +154,15 @@ object RadioStations {
             name = "Global Radio",
             frequency = "88.4 FM",
             city = "Jakarta",
-            // MNC Radio Networks: streamtheworld endpoint (same CDN as Trijaya)
-            streamUrl = "https://14563.live.streamtheworld.com/GLOBALFM_SC",
+            streamUrl = "http://202.147.199.98/;?1737921496499",
+            genre = Genre.POP,
+        ),
+        RadioStation(
+            id = "female_radio",
+            name = "FeMale Radio",
+            frequency = "Online",
+            city = "Jakarta",
+            streamUrl = "https://stream.rcs.revma.com/9thenqqd2ncwv",
             genre = Genre.POP,
         ),
 
@@ -182,8 +171,8 @@ object RadioStations {
             id = "hardrock_fm",
             name = "Hard Rock FM",
             frequency = "87.6 FM",
-            city = "Jakarta",
-            streamUrl = "https://22283.live.streamtheworld.com/HARDROCK_FM",
+            city = "Surabaya",
+            streamUrl = "https://n0c.radiojar.com/yg8ne2v80k8uv",
             genre = Genre.ROCK,
         ),
 
@@ -193,7 +182,15 @@ object RadioStations {
             name = "Radio Dangdut Indonesia",
             frequency = "97.1 FM",
             city = "Jakarta",
-            streamUrl = "https://14563.live.streamtheworld.com/RDIFM_SC",
+            streamUrl = "http://202.147.199.99:8000/stream",
+            genre = Genre.DANGDUT,
+        ),
+        RadioStation(
+            id = "dangdut2",
+            name = "Dangdut2",
+            frequency = "Online",
+            city = "Jakarta",
+            streamUrl = "https://stream.zeno.fm/vwhplynnpfjtv",
             genre = Genre.DANGDUT,
         ),
     )

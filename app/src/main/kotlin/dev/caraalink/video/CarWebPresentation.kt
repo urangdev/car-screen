@@ -1,6 +1,7 @@
 package dev.caraalink.video
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Color
@@ -15,6 +16,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -102,6 +104,8 @@ class CarWebPresentation(
                 // background audio while the screen dims.
                 userAgentString = UA_DESKTOP
                 mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                javaScriptCanOpenWindowsAutomatically = true
+                setSupportMultipleWindows(true)
             }
             setBackgroundColor(BG)
             webViewClient = object : WebViewClient() {
@@ -179,12 +183,32 @@ class CarWebPresentation(
             webView?.reload()
         }
 
+        val searchBtn = toolbarButton("🔍") {
+            val input = android.widget.EditText(context).apply {
+                hint = "Cari di YouTube..."
+                setTextColor(android.graphics.Color.BLACK)
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+            }
+            val dialog = AlertDialog.Builder(context)
+                .setTitle("🔍 Cari")
+                .setView(input)
+                .setPositiveButton("Cari") { _, _ ->
+                    val q = input.text.toString().trim()
+                    if (q.isNotEmpty()) webView?.loadUrl("https://m.youtube.com/results?search_query=${android.net.Uri.encode(q)}")
+                }
+                .setNegativeButton("Batal", null)
+                .create()
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            dialog.show()
+        }
+
         val ytBtn = toolbarButton("▶ YT") {
             webView?.loadUrl(URL_YOUTUBE)
         }
 
         bar.addView(backBtn)
         bar.addView(titleBar)
+        bar.addView(searchBtn)
         bar.addView(ytBtn)
         bar.addView(refreshBtn)
         return bar

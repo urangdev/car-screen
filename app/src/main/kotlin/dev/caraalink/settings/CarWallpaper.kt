@@ -3,7 +3,9 @@ package dev.caraalink.settings
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 
 /**
@@ -37,12 +39,29 @@ object CarWallpaper {
         stream.close()
         if (original == null) return null
 
-        val scaled = scaledDown(original)
+        // Read EXIF rotation before scaling
+        val rotated = context.contentResolver.openInputStream(uri)?.use { exifStream ->
+            val exif = ExifInterface(exifStream)
+            val orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            val degrees = when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90  -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+            if (degrees != 0f) {
+                val matrix = Matrix().apply { postRotate(degrees) }
+                Bitmap.createBitmap(original, 0, 0, original.width, original.height, matrix, true)
+            } else original
+        } ?: original
+
+        val scaled = scaledDown(rotated)
         val dest = File(context.filesDir, FILE_NAME)
         dest.outputStream().use { out ->
             scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
         }
-        if (scaled !== original) scaled.recycle()
+        if (scaled !== rotated) scaled.recycle()
+        if (rotated !== original) rotated.recycle()
         original.recycle()
 
         AppSettings.setLauncherWallpaperPath(context, dest.absolutePath)

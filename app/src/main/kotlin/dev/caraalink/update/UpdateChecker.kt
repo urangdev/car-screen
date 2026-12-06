@@ -28,8 +28,8 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    private const val OWNER = "alimorgaan"
-    private const val REPO = "AA-Bridge"
+    private const val OWNER = "urangdev"
+    private const val REPO = "car-screen"
     private const val CHANNEL_ID = "app_updates"
     private const val NOTIFICATION_ID = 4
 
