@@ -13,15 +13,19 @@ The app runs on your phone. It starts a local Android Auto session and sends it 
 
 ## Download
 
-> **XL7 Custom Build (v1.5.0)** — fork dengan fitur tambahan khusus Suzuki XL7:
+> **XL7 Custom Build (v1.6.0)** — fork dengan fitur tambahan khusus Suzuki XL7:
 > - 🏠 Home screen launcher (Android Auto, Radio, YouTube, Split Screen)
 > - 📻 Radio streaming Indonesia — 18 stasiun (RRI, Prambors, iRadio, Gen FM, Global Radio, Jak FM, dll)
 > - ▶ YouTube via WebView langsung di head unit
 > - ⊞ Split Screen — YouTube + Google Maps side by side
 > - 🖼 Foto latar launcher dari galeri HP
 > - 🇮🇩 Antarmuka Bahasa Indonesia
+> - 🎙 Perintah suara Bahasa Indonesia (50+ perintah)
+> - 🌡 Adaptive bitrate — otomatis turun saat HP panas
+> - ❄️ Cool mode — cap bitrate untuk kurangi beban thermal
+> - 🔌 OBD-II — data kendaraan real-time via Bluetooth ELM327
 >
-> **[⬇ Download AA-Bridge XL7 – Versi Terbaru](https://github.com/urangdev/car-screen/releases/latest/download/AA-Bridge-v1.5.0-XL7.apk)**
+> **[⬇ Download AA-Bridge XL7 – Versi Terbaru](https://github.com/urangdev/car-screen/releases/latest/download/AA-Bridge-v1.6.0-XL7.apk)**
 >
 > Atau lihat semua versi di [halaman Releases](https://github.com/urangdev/car-screen/releases/latest).
 > Android akan meminta izin install dari sumber tidak dikenal — pilih **Izinkan**.
@@ -88,7 +92,7 @@ Plugging in the cable while connected wirelessly switches over without restartin
 - Android Auto's developer mode is not an official feature, so an Android Auto update can break it.
 - QDLink cars work over cable only.
 
-## What's new in v1.5.0 (XL7 Custom)
+## What's new in v1.6.0 (XL7 Custom)
 
 Fitur tambahan di fork ini dibanding versi upstream (v1.3.0):
 
@@ -101,6 +105,10 @@ Fitur tambahan di fork ini dibanding versi upstream (v1.3.0):
 | 🖼 Foto latar launcher | Upload foto mobil kamu dari galeri HP sebagai background launcher |
 | 🇮🇩 Bahasa Indonesia | Seluruh antarmuka tersedia dalam Bahasa Indonesia |
 | ↩ Kembali ke home | Keluar dari AA/Radio/YouTube/Split kembali ke home launcher, bukan layar kosong |
+| 🎙 Perintah suara | 50+ perintah Bahasa Indonesia: buka AA, putar radio, arahkan ke, cari di YouTube, volume, dll |
+| 🌡 Adaptive bitrate | Encoder otomatis turunkan bitrate saat HP panas (thermal-aware) |
+| ❄️ Cool mode | Cap bitrate di 3.5 Mbps untuk kurangi beban thermal |
+| 🔌 OBD-II | Koneksi Bluetooth ELM327 — kecepatan, RPM, suhu, throttle, tegangan, BBM |
 
 ## Building
 
