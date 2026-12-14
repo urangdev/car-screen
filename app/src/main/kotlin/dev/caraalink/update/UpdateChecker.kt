@@ -61,18 +61,10 @@ object UpdateChecker {
     }
 
     /**
-     * Returns info for a newer tagged release, else null. `/releases/latest`
-     * is a hard 404 (not an empty list) when the repo has never had a single
-     * Release published. That's "nothing to compare against", not a
-     * failure -- treated as up to date, no error surfaced.
+     * Repo is private — update checks are disabled.
+     * Re-enable by removing the early return when the repo goes public.
      */
-    private fun checkLatestRelease(): UpdateInfo? {
-        val body = get("https://api.github.com/repos/$OWNER/$REPO/releases/latest") ?: return null
-        val json = JSONObject(body)
-        val tag = json.getString("tag_name").removePrefix("v")
-        if (tag == BuildConfig.VERSION_NAME) return null
-        return UpdateInfo("Update available: v$tag", json.getString("html_url"), apkAssetUrl(json))
-    }
+    private fun checkLatestRelease(): UpdateInfo? = null
 
     /** First `.apk` asset's direct download URL, or null if the release has none attached. */
     private fun apkAssetUrl(release: JSONObject): String? {
