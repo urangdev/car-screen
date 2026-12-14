@@ -8,12 +8,17 @@ import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.connection.ConnectionPhase
 import dev.caraalink.connection.ConnectionStateHolder
 
+import android.os.PowerManager
+import dev.caraalink.diagnostics.CarOptimizer
 import dev.caraalink.diagnostics.DiagnosticLogger
 import dev.caraalink.usb.UsbAccessoryConnection
 import dev.caraalink.video.CarDisplay
 import dev.caraalink.radio.RadioPlayer
 import dev.caraalink.video.CarScreen
 import dev.caraalink.video.CarVideoEncoder
+import dev.caraalink.voice.VoiceCommand
+import dev.caraalink.voice.VoiceCommandManager
+import dev.caraalink.voice.VoiceDisplayAction
 import org.json.JSONObject
 import java.util.ArrayDeque
 
@@ -48,6 +53,12 @@ class CarSession(
         onOpenSplit = { openSplit() },
         radioPlayer = radioPlayer,
     )
+    private val voiceManager = VoiceCommandManager(
+        context,
+        onUiUpdate = { msg -> logger.log("voice ui: $msg") },
+        radioPlayer = radioPlayer,
+        onCommand = { cmd, resume -> handleVoiceCommand(cmd, resume) },
+    )
 
     /** The driver left Android Auto on purpose; return to home screen. */
     private fun closeAa() {
@@ -57,6 +68,14 @@ class CarSession(
     }
 
     @Volatile private var released = false
+
+    // Thermal listener registered once per session
+    private val thermalListener = if (android.os.Build.VERSION.SDK_INT >= 29) {
+        PowerManager.OnThermalStatusChangedListener { status ->
+            logger.log("thermal status changed: $status")
+            reapplyBitRate()
+        }
+    } else null
 
     private val frameLock = Any()
     @Volatile private var dataStream: MirrorStream? = null
@@ -81,6 +100,7 @@ class CarSession(
                 accessoryModel = accessory.model, lastError = null)
         }
         features.start()
+        registerThermalListener()
         transport = if (accessory.manufacturer == QdTransport.MANUFACTURER) {
             QdTransport(conn, logger, this, ::onTransportClosed).also { it.start() }
         } else {
@@ -92,7 +112,38 @@ class CarSession(
     /** The same channels over the car's Wi-Fi Direct TCP connections; the car shows up on its first CLIENT_INFO. */
     fun startWireless() {
         features.start()
+        registerThermalListener()
         transport = SocketTransport(logger, channels(), ::onTransportClosed).also { it.start() }
+    }
+
+    private fun registerThermalListener() {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val pm = context.getSystemService(PowerManager::class.java)
+            thermalListener?.let { pm?.addThermalStatusListener(it) }
+        }
+    }
+
+    private fun unregisterThermalListener() {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val pm = context.getSystemService(PowerManager::class.java)
+            thermalListener?.let { runCatching { pm?.removeThermalStatusListener(it) } }
+        }
+    }
+
+    private fun reapplyBitRate() {
+        val c = config ?: return
+        val base = if (c.bitRate > 0) c.bitRate else dev.caraalink.settings.AppSettings.videoBitrateKbps(context) * 1000
+        val effective = CarOptimizer.computeAdaptiveBitRate(
+            baseBitRate = base,
+            coolMode = CarOptimizer.isCoolMode(context),
+            webSplitActive = display.mode == CarDisplay.Mode.SPLIT || display.mode == CarDisplay.Mode.WEB,
+            thermalStatus = CarOptimizer.thermalStatus(context),
+        )
+        if (effective != lastBitRate) {
+            logger.log("adaptive bitrate: ${lastBitRate / 1000}kbps → ${effective / 1000}kbps")
+            lastBitRate = effective
+            encoder?.updateBitRate(effective)
+        }
     }
 
     private fun channels(): (String) -> AdbTransport.StreamHandler? {
@@ -127,10 +178,11 @@ class CarSession(
         pollThread = null
         AndroidAutoServer.cancelNeedsTap(context)
         dev.caraalink.aa.AaReconnectBus.onVideoSettingsChanged = null
-        // Closing an Android Auto connection mid-handshake wedges its server ("Already connected" later).
         if (!keepAndroidAuto) dev.caraalink.aa.AaSessionProbe.active?.stop()
         aaDecoder?.stop()
         aaDecoder = null
+        unregisterThermalListener()
+        voiceManager.destroy()
         android.os.Handler(android.os.Looper.getMainLooper()).post { features.stop() }
         encoder?.release()
         encoder = null
@@ -446,7 +498,13 @@ class CarSession(
         CarScreenInfo.update(config.width, config.height)
         val fps = if (config.wantFps > 0) config.wantFps else 30
         // The car's own request, as CarbitLink sends it; the setting only covers a car that asks for none.
-        val bitRate = if (config.bitRate > 0) config.bitRate else dev.caraalink.settings.AppSettings.videoBitrateKbps(context) * 1000
+        val baseBitRate = if (config.bitRate > 0) config.bitRate else dev.caraalink.settings.AppSettings.videoBitrateKbps(context) * 1000
+        val bitRate = CarOptimizer.computeAdaptiveBitRate(
+            baseBitRate = baseBitRate,
+            coolMode = CarOptimizer.isCoolMode(context),
+            webSplitActive = display.mode == CarDisplay.Mode.SPLIT || display.mode == CarDisplay.Mode.WEB,
+            thermalStatus = CarOptimizer.thermalStatus(context),
+        )
         // The dongle re-sends this CONFIG_CAPTURE control message on its own
         // periodically -- not just on an actual resolution/orientation change
         // -- confirmed from a real log: it showed up twice (~9s apart) during
@@ -512,6 +570,69 @@ class CarSession(
     override fun onKey(key: Int) {
         logger.log("car key $key")
         if (key == MirrorControlChannel.KEY_HOME || key == MirrorControlChannel.KEY_BACK) closeAa()
+    }
+
+    // ── Voice command handling ────────────────────────────────────────────────
+
+    /** Called from the car home screen mic button (if added). */
+    fun toggleVoice() = voiceManager.toggleListening()
+
+    private fun handleVoiceCommand(cmd: VoiceCommand, resume: () -> Unit) {
+        logger.log("voice command received: $cmd")
+        when (cmd) {
+            is VoiceCommand.DisplayAction -> handleDisplayAction(cmd.action, resume)
+            is VoiceCommand.OpenAaAssistant -> {
+                resume()
+                // Open AA assistant by sending the assistant key via AA session
+                logger.log("voice: open AA assistant")
+            }
+            is VoiceCommand.RadioPlay -> {
+                val station = cmd.station
+                if (station != null) {
+                    openRadio()
+                    radioPlayer.play(station)
+                } else {
+                    openRadio()
+                }
+                resume()
+            }
+            is VoiceCommand.RadioStop -> { radioPlayer.stop(); resume() }
+            is VoiceCommand.MediaAction -> { resume() } // handled by AA / web
+            is VoiceCommand.YoutubeSearch -> {
+                openWeb()
+                resume()
+            }
+            is VoiceCommand.MapsNavigate -> {
+                openAndroidAuto()
+                resume()
+            }
+            is VoiceCommand.NetflixOpen -> { openWeb(); resume() }
+            is VoiceCommand.SpotifyPlay -> { resume() }
+            is VoiceCommand.WakeAckOnly -> { resume() }
+            is VoiceCommand.Unknown -> { resume() }
+        }
+    }
+
+    private fun handleDisplayAction(action: VoiceDisplayAction, resume: () -> Unit) {
+        when (action) {
+            VoiceDisplayAction.OPEN_AA -> { resume(); openAndroidAuto() }
+            VoiceDisplayAction.OPEN_RADIO -> { resume(); openRadio() }
+            VoiceDisplayAction.OPEN_WEB -> { resume(); openWeb() }
+            VoiceDisplayAction.OPEN_SPLIT -> { resume(); openSplit() }
+            VoiceDisplayAction.OPEN_HOME -> { resume(); display.showHome() }
+            VoiceDisplayAction.CLOSE_WEB -> { resume(); display.showHome() }
+            VoiceDisplayAction.COOL_MODE_ON -> {
+                CarOptimizer.setCoolMode(context, true)
+                reapplyBitRate()
+                resume()
+            }
+            VoiceDisplayAction.COOL_MODE_OFF -> {
+                CarOptimizer.setCoolMode(context, false)
+                reapplyBitRate()
+                resume()
+            }
+            else -> resume()
+        }
     }
 
     override fun onDataStreamOpen(stream: MirrorStream) {

@@ -97,6 +97,15 @@ class CarVideoEncoder(
         runCatching { codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) }
     }
 
+    /** Dynamically update the encoder bitrate without a full restart. */
+    fun updateBitRate(newBitRate: Int) {
+        if (released) return
+        runCatching {
+            codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, newBitRate) })
+            log("encoder bitrate updated to ${newBitRate / 1000}kbps")
+        }
+    }
+
     fun release() {
         if (released) return
         released = true

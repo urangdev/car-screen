@@ -230,4 +230,35 @@ object AppSettings {
 
     fun setLauncherWallpaperPath(context: Context, path: String?) =
         prefs(context).edit().putString("launcher_wallpaper_path", path).apply()
+
+    // --- Voice commands ---
+
+    fun isVoiceCommandEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("voice_command_enabled", true)
+
+    fun setVoiceCommandEnabled(context: Context, enabled: Boolean) =
+        prefs(context).edit().putBoolean("voice_command_enabled", enabled).apply()
+
+    fun isWakeWordEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("voice_wake_word_enabled", false)
+
+    fun setWakeWordEnabled(context: Context, enabled: Boolean) =
+        prefs(context).edit().putBoolean("voice_wake_word_enabled", enabled).apply()
+
+    fun wakeWordSensitivity(context: Context): Int =
+        prefs(context).getInt("voice_wake_sensitivity", 3).coerceIn(1, 5)
+
+    // --- OBD ---
+
+    fun obdAdapterAddress(context: Context): String? =
+        prefs(context).getString("obd_adapter_address", null)
+
+    fun setObdAdapterAddress(context: Context, address: String?) =
+        prefs(context).edit().putString("obd_adapter_address", address).apply()
+
+    fun obdAutoConnect(context: Context): Boolean =
+        prefs(context).getBoolean("obd_auto_connect", false)
+
+    fun setObdAutoConnect(context: Context, enabled: Boolean) =
+        prefs(context).edit().putBoolean("obd_auto_connect", enabled).apply()
 }
